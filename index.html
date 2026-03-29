@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🔥 Fire Robot Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+    }
+
+    h1 {
+      color: orange;
+      text-shadow: 0 0 10px orange;
+    }
+
+    .card {
+      display: inline-block;
+      background: #1e293b;
+      padding: 15px;
+      margin: 10px;
+      border-radius: 12px;
+      width: 150px;
+    }
+
+    .value {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .alert {
+      color: red;
+      font-weight: bold;
+    }
+
+    button {
+      width: 110px;
+      height: 50px;
+      margin: 5px;
+      border-radius: 10px;
+      border: none;
+      background: orange;
+      color: black;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 Fire Fighting Robot</h1>
+
+<!-- SENSOR DATA -->
+<div class="card">🌡 Temp<br><span id="temp" class="value">--</span> °C</div>
+<div class="card">💧 Humidity<br><span id="hum" class="value">--</span> %</div>
+<div class="card">🌫 Smoke<br><span id="smoke" class="value">--</span></div>
+<div class="card">🔥 Flame<br><span id="flame" class="value">--</span></div>
+
+<br><br>
+
+<!-- CONTROLS -->
+<button onclick="send('forward')">Forward</button><br>
+<button onclick="send('left')">Left</button>
+<button onclick="send('stop')">Stop</button>
+<button onclick="send('right')">Right</button><br>
+<button onclick="send('backward')">Backward</button><br><br>
+
+<button onclick="send('pumpOn')">Pump ON</button>
+<button onclick="send('pumpOff')">Pump OFF</button>
+
+<script>
+const baseURL = "http://ESP_IP/";
+
+function send(cmd){
+  fetch(baseURL + cmd);
+}
+
+setInterval(() => {
+  fetch(baseURL + "sensor")
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("temp").innerText = data.temperature;
+      document.getElementById("hum").innerText = data.humidity;
+      document.getElementById("smoke").innerText = data.smoke;
+
+      // Flame detection
+      if(data.flame == 0){
+        document.getElementById("flame").innerHTML = "🔥 FIRE!";
+        document.getElementById("flame").classList.add("alert");
+        document.body.style.background = "red";
+      } else {
+        document.getElementById("flame").innerHTML = "Safe";
+        document.body.style.background = "#0f172a";
+      }
+    });
+}, 2000);
+</script>
+
+</body>
+</html>
